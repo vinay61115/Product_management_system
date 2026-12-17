@@ -1,0 +1,162 @@
+@baseUrl = http://localhost:8080
+
+### 1. Login as SUPER_ADMIN
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "superadmin",
+  "password": "SuperAdmin@123"
+}
+
+### 2. Login as ADMIN
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "Admin@123"
+}
+
+### 3. Register a new USER
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "customer1",
+  "email": "customer1@example.com",
+  "password": "Password@123",
+  "fullName": "Customer One"
+}
+
+### 4. SUPER_ADMIN: Create Category
+POST {{baseUrl}}/api/super-admin/categories
+Authorization: Bearer {{superAdminToken}}
+Content-Type: application/json
+
+{
+  "name": "Electronics",
+  "description": "Laptops, keyboards, and accessories",
+  "active": true
+}
+
+### 5. ADMIN: Add Product
+POST {{baseUrl}}/api/admin/products
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Wireless Mouse",
+  "sku": "MS-200",
+  "description": "Ergonomic 2.4GHz wireless mouse",
+  "price": 45.00,
+  "quantity": 25,
+  "categoryId": 1,
+  "enabled": true
+}
+
+### 6. ADMIN: Update Product Price
+PATCH {{baseUrl}}/api/admin/products/1/price
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "price": 39.99
+}
+
+### 7. ADMIN: Update Inventory
+PUT {{baseUrl}}/api/admin/products/1/inventory
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "quantity": 30
+}
+
+### 8. ADMIN: Assign Category
+PATCH {{baseUrl}}/api/admin/products/1/category
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "categoryId": 1
+}
+
+### 9. ADMIN: Disable / Enable Product
+PATCH {{baseUrl}}/api/admin/products/1/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "enabled": true
+}
+
+### 10. USER: View Products by Category
+GET {{baseUrl}}/api/products/category/1
+Authorization: Bearer {{userToken}}
+
+### 11. USER: Add Shipping Address
+POST {{baseUrl}}/api/addresses
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "recipientName": "Customer One",
+  "phone": "+1-555-0199",
+  "street": "450 Pine St",
+  "city": "Seattle",
+  "state": "WA",
+  "postalCode": "98101",
+  "country": "USA",
+  "isDefault": true
+}
+
+### 12. USER: Add Item to Cart
+POST {{baseUrl}}/api/cart/items
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "quantity": 2
+}
+
+### 13. USER: Update Cart Item Quantity
+PUT {{baseUrl}}/api/cart/items/1
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "quantity": 3
+}
+
+### 14. USER: Validate Cart (Mandatory Before Payment)
+POST {{baseUrl}}/api/cart/validate
+Authorization: Bearer {{userToken}}
+
+### 15. USER: Checkout & Place Order
+POST {{baseUrl}}/api/orders/checkout
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "addressId": 1,
+  "paymentMethod": "CARD"
+}
+
+### 16. USER: View My Orders
+GET {{baseUrl}}/api/orders/my
+Authorization: Bearer {{userToken}}
+
+### 17. SUPER_ADMIN: View All Orders
+GET {{baseUrl}}/api/super-admin/orders
+Authorization: Bearer {{superAdminToken}}
+
+### 18. SUPER_ADMIN: Update User Role
+PATCH {{baseUrl}}/api/super-admin/users/3/role
+Authorization: Bearer {{superAdminToken}}
+Content-Type: application/json
+
+{
+  "role": "ADMIN"
+}
