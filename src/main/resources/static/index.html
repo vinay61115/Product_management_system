@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management & Order Processing</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <span class="brand-badge">PM&amp;OPS</span>
+        <div>
+            <h1>Product &amp; Order Processing</h1>
+            <p class="subtitle">Role-Based Access &amp; Inventory Validation</p>
+        </div>
+    </div>
+    <div id="user-badge" class="user-badge hidden">
+        <span id="badge-username"></span>
+        <span id="badge-role" class="role-pill"></span>
+        <button class="btn btn-secondary btn-sm" onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<main class="container">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Auth Section -->
+    <section id="auth-section" class="card auth-grid">
+        <div>
+            <h2>Sign In</h2>
+            <p class="muted">Quick demo login:</p>
+            <div class="demo-buttons">
+                <button class="btn btn-outline btn-sm" onclick="fillLogin('user', 'User@123')">USER</button>
+                <button class="btn btn-outline btn-sm" onclick="fillLogin('admin', 'Admin@123')">ADMIN</button>
+                <button class="btn btn-outline btn-sm" onclick="fillLogin('superadmin', 'SuperAdmin@123')">SUPER ADMIN</button>
+            </div>
+            <form id="login-form" class="form-stack">
+                <label>Username <input type="text" id="login-username" required></label>
+                <label>Password <input type="password" id="login-password" required></label>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+        </div>
+
+        <div>
+            <h2>Register Customer (USER)</h2>
+            <form id="register-form" class="form-stack">
+                <label>Full Name <input type="text" id="reg-fullname" required></label>
+                <label>Username <input type="text" id="reg-username" minlength="3" required></label>
+                <label>Email <input type="email" id="reg-email" required></label>
+                <label>Password <input type="password" id="reg-password" minlength="6" required></label>
+                <button type="submit" class="btn btn-secondary">Register</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- App Section -->
+    <section id="app-section" class="hidden">
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="tab-shop" onclick="switchTab('tab-shop', this)">Storefront &amp; Checkout (USER)</button>
+            <button id="btn-tab-admin" class="tab-btn hidden" data-tab="tab-admin" onclick="switchTab('tab-admin', this)">Product &amp; Inventory (ADMIN)</button>
+            <button id="btn-tab-super" class="tab-btn hidden" data-tab="tab-super" onclick="switchTab('tab-super', this)">Users, Categories &amp; All Orders (SUPER ADMIN)</button>
+        </nav>
+
+        <!-- USER TAB -->
+        <div id="tab-shop" class="tab-panel">
+            <div class="grid-2">
+                <!-- Catalog -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Products</h2>
+                        <select id="shop-category-filter" onchange="loadUserProducts()">
+                            <option value="">All Categories</option>
+                        </select>
+                    </div>
+                    <div id="shop-products" class="list-stack"></div>
+                </div>
+
+                <!-- Cart & Checkout -->
+                <div class="stack">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Shopping Cart</h2>
+                            <span id="cart-valid-badge" class="status-pill warn">Not Validated</span>
+                        </div>
+                        <div id="cart-items" class="list-stack"></div>
+                        <div class="cart-footer">
+                            <strong>Total: $<span id="cart-total">0.00</span></strong>
+                            <button class="btn btn-outline" onclick="validateCart()">1. Validate Cart (Mandatory)</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2>2. Shipping Address &amp; Checkout</h2>
+                        <form id="address-form" class="form-grid">
+                            <input type="text" id="addr-name" placeholder="Recipient Name" required>
+                            <input type="text" id="addr-phone" placeholder="Phone" required>
+                            <input type="text" id="addr-street" placeholder="Street Address" required>
+                            <input type="text" id="addr-city" placeholder="City" required>
+                            <input type="text" id="addr-state" placeholder="State" required>
+                            <input type="text" id="addr-zip" placeholder="Postal Code" required>
+                            <input type="text" id="addr-country" placeholder="Country" value="USA" required>
+                            <button type="submit" class="btn btn-secondary">Add Address</button>
+                        </form>
+
+                        <div class="checkout-bar">
+                            <select id="checkout-address"></select>
+                            <select id="checkout-payment">
+                                <option value="CARD">CARD</option>
+                                <option value="UPI">UPI</option>
+                                <option value="NET_BANKING">NET_BANKING</option>
+                            </select>
+                            <button class="btn btn-primary" onclick="checkoutOrder()">Place Order</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>My Orders</h2>
+                    <button class="btn btn-outline btn-sm" onclick="loadMyOrders()">Refresh</button>
+                </div>
+                <div id="my-orders" class="table-wrap"></div>
+            </div>
+        </div>
+
+        <!-- ADMIN TAB -->
+        <div id="tab-admin" class="tab-panel hidden">
+            <div class="card">
+                <h2>Add New Product</h2>
+                <form id="admin-product-form" class="form-grid">
+                    <input type="text" id="prod-name" placeholder="Product Name" required>
+                    <input type="text" id="prod-sku" placeholder="SKU (e.g. KB-100)" required>
+                    <input type="number" id="prod-price" placeholder="Price" step="0.01" min="0.01" required>
+                    <input type="number" id="prod-qty" placeholder="Initial Stock" min="0" required>
+                    <select id="prod-category"></select>
+                    <input type="text" id="prod-desc" placeholder="Description">
+                    <button type="submit" class="btn btn-primary">Create Product</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Manage Products, Pricing &amp; Inventory</h2>
+                    <button class="btn btn-outline btn-sm" onclick="loadAdminProducts()">Refresh</button>
+                </div>
+                <div id="admin-products" class="table-wrap"></div>
+            </div>
+        </div>
+
+        <!-- SUPER ADMIN TAB -->
+        <div id="tab-super" class="tab-panel hidden">
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Manage Categories</h2>
+                    <form id="category-form" class="form-grid">
+                        <input type="text" id="cat-name" placeholder="Category Name" required>
+                        <input type="text" id="cat-desc" placeholder="Description">
+                        <button type="submit" class="btn btn-primary">Add Category</button>
+                    </form>
+                    <div id="super-categories" class="list-stack" style="margin-top: 12px;"></div>
+                </div>
+
+                <div class="card">
+                    <h2>Manage Users &amp; Roles</h2>
+                    <form id="create-user-form" class="form-grid">
+                        <input type="text" id="new-user-fullname" placeholder="Full Name" required>
+                        <input type="text" id="new-user-username" placeholder="Username" required>
+                        <input type="email" id="new-user-email" placeholder="Email" required>
+                        <input type="password" id="new-user-password" placeholder="Password (6+ chars)" required>
+                        <select id="new-user-role">
+                            <option value="USER">USER</option>
+                            <option value="ADMIN">ADMIN</option>
+                            <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary">Create User</button>
+                    </form>
+                    <div id="super-users" class="table-wrap" style="margin-top: 12px;"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>All System Orders</h2>
+                    <button class="btn btn-outline btn-sm" onclick="loadAllOrders()">Refresh</button>
+                </div>
+                <div id="super-orders" class="table-wrap"></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>

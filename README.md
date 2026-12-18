@@ -77,6 +77,9 @@ mvn spring-boot:run -Dspring-boot.run.profiles=h2
 mvn test
 ```
 
+### 4. Web UI
+Once the backend is running, open `http://localhost:8080/` (or your configured `SERVER_PORT`, e.g. `http://localhost:8090/`) in your browser for a built-in role-aware UI (`src/main/resources/static/`) supporting login/registration, storefront & cart validation, checkout, admin product/inventory management, and super-admin user/category/order management.
+
 ---
 
 ## Seeded Default Accounts

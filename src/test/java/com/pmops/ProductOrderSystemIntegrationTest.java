@@ -62,6 +62,11 @@ class ProductOrderSystemIntegrationTest {
         String userToken = objectMapper.readTree(registerResult.getResponse().getContentAsString())
                 .get("accessToken").asText();
 
+        // 0. Static Web UI assets are publicly accessible
+        mockMvc.perform(get("/index.html")).andExpect(status().isOk());
+        mockMvc.perform(get("/styles.css")).andExpect(status().isOk());
+        mockMvc.perform(get("/app.js")).andExpect(status().isOk());
+
         // 1. Unauthenticated access -> 401
         mockMvc.perform(get("/api/products"))
                 .andExpect(status().isUnauthorized());
